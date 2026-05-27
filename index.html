@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="mn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>НомОрчуулга — Who Moved My Cheese?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@300;400;500;600&family=Noto+Serif+Mongolian:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                        mongol: ['Noto Serif Mongolian', 'serif'],
+                    },
+                    colors: {
+                        brand: '#5423E7',
+                        dark: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+        @keyframes slideDown { from{opacity:0;max-height:0} to{opacity:1;max-height:5000px} }
+        @keyframes slideUp { from{opacity:1;max-height:5000px} to{opacity:0;max-height:0} }
+        .text-gradient {
+            background: linear-gradient(to right, #a855f7, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .reading-font { font-family: 'Noto Serif Mongolian', 'Inter', serif; }
+        .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        .chapter-marker { border-left: 3px solid #5423E7; }
+        ::selection { background: #5423E7; color: white; }
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+            transform: translateY(100px); opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .book-card { transition: all 0.4s cubic-bezier(0.16,1,0.3,1); }
+        .book-card:hover { transform: translateY(-4px); }
+        .book-card.active { border-color: #5423E7 !important; box-shadow: 0 0 30px rgba(84,35,231,0.15); }
+        .translation-panel {
+            max-height: 0; opacity: 0; overflow: hidden;
+            transition: all 0.6s cubic-bezier(0.16,1,0.3,1);
+        }
+        .translation-panel.open { max-height: 8000px; opacity: 1; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #5423E7; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-dark text-white font-sans antialiased">
+
+    <!-- Toast -->
+    <div id="toast" class="toast bg-brand text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+        <iconify-icon icon="lucide:check-circle" width="18"></iconify-icon>
+        <span id="toastMsg" class="text-sm font-medium">Амжилттай!</span>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass">
+        <div class="max-w-6xl mx-auto px-5 flex items-center justify-between h-14">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <img src="kk.png" 
+                     alt="Logo" class="w-10 h-10 rounded-full transition-transform duration-300 group-hover:scale-100">
+                <span class="font-display text-base font-500 tracking-tight uppercase">Амжилт кибер 10-3</span>
+            </a>
+           
+        </div>
+    </nav>
+
+    <!-- HERO (compact) -->
+    <section class="pt-20 pb-10 relative overflow-hidden">
+        <div class="absolute top-10 right-10 w-60 h-60 bg-brand/15 rounded-full blur-[100px]"></div>
+        <div class="max-w-6xl mx-auto px-5 relative z-10 text-center py-10">
+            <span class="inline-flex items-center gap-2 bg-brand/10 border border-brand/20 text-brand text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-5">
+                <iconify-icon icon="lucide:book-open" width="12"></iconify-icon>
+             Орчуулга
+            </span>
+            <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-500 leading-[0.85] tracking-tighter uppercase mb-4">
+                Who Moved My <span class="text-gradient">Cheese?</span>
+            </h1>
+        </div>
+    </section>
+
+    <!-- BOOKS GRID -->
+    <section class="pb-24">
+        <div class="max-w-6xl mx-auto px-5 space-y-4">
+
+            <!-- Book 1: Full Translation -->
+            <div class="book-card bg-white/[0.03] border border-white/[0.06] rounded-2xl overflow-hidden cursor-pointer" onclick="toggleBook('book1')">
+                <div class="flex items-center gap-4 sm:gap-6 p-5 sm:p-6">
+                    <!-- Mini Cover -->
+                    <div class="flex-shrink-0 w-14 h-20 sm:w-16 sm:h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-yellow-600/20"></div>
+                        <span class="font-display text-yellow-950 text-[10px] sm:text-xs font-600 text-center leading-tight relative z-10 px-1">WHO<br>MOVED<br>MY<br>CHEESE?</span>
+                    </div>
+                    <!-- Info -->
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-display text-base sm:text-lg font-500 uppercase tracking-tight">Who Moved My Cheese?</h3>
+                        <p class="text-slate-500 text-xs mt-0.5">Спенсер Жонсон · орчуулга · 3 бүлэг</p>
+                        
+                    </div>
+                    <!-- Arrow -->
+                    <div id="arrow-book1" class="flex-shrink-0 w-8 h-8 bg-white/5 rounded-full flex items-center justify-center transition-all duration-300">
+                        <iconify-icon icon="lucide:chevron-down" width="16" class="text-slate-400 transition-transform duration-300" id="arrowIcon-book1"></iconify-icon>
+                    </div>
+                </div>
+
+                <!-- Translation Panel -->
+                <div id="book1" class="translation-panel">
+                    <div class="border-t border-white/[0.06] px-5 sm:px-8 pb-8 pt-6">
+                        
+                        <!-- Chapter Tabs -->
+                        <div class="flex flex-wrap gap-1.5 mb-6">
+                            <button onclick="event.stopPropagation();showChapter('ch1')" id="btn-ch1" class="ch-btn bg-brand text-white text-[10px] font-bold uppercase tracking-wider px-4 py-1.5 rounded-full transition-all duration-200">Бүлэг I</button>
+                            <button onclick="event.stopPropagation();showChapter('ch2')" id="btn-ch2" class="ch-btn bg-white/5 text-slate-400 text-[10px] font-bold uppercase tracking-wider px-4 py-1.5 rounded-full transition-all duration-200 border border-white/10">Бүлэг II</button>
+                            <button onclick="event.stopPropagation();showChapter('ch3')" id="btn-ch3" class="ch-btn bg-white/5 text-slate-400 text-[10px] font-bold uppercase tracking-wider px-4 py-1.5 rounded-full transition-all duration-200 border border-white/10">Бүлэг III</button>
+                           
+                        </div>
+
+                        <!-- CH1 -->
+                        <div id="ch1" class="ch-content space-y-5 reading-font text-sm sm:text-base text-slate-300 font-light leading-[1.9]">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-7 h-7 bg-brand/20 rounded-full flex items-center justify-center text-brand font-display font-600 text-xs">I</div>
+                            </div>
+                           <p>gghghghghghghghgh</p>
+                            <div class="pt-4 border-t border-white/5 flex items-center justify-between">
+                                <span class="text-slate-600 text-[10px]">1/4</span>
+                                <div class="w-24 h-1 bg-white/5 rounded-full overflow-hidden"><div class="w-1/4 h-full bg-brand rounded-full"></div></div>
+                            </div>
+                        </div>
+
+                        <!-- CH2 -->
+                        <div id="ch2" class="ch-content hidden space-y-5 reading-font text-sm sm:text-base text-slate-300 font-light leading-[1.9]">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-7 h-7 bg-brand/20 rounded-full flex items-center justify-center text-brand font-display font-600 text-xs">II</div>
+                                <div>
+                                    <span class="font-display text-sm font-500 uppercase tracking-tight">Бүлэг</span>
+                                   
+                                </div>
+                            </div>
+                           <p>
+                            gghghghghghghghgh
+                           </p>
+                            <div class="pt-4 border-t border-white/5 flex items-center justify-between">
+                                <span class="text-slate-600 text-[10px]">2/4</span>
+                                <div class="w-24 h-1 bg-white/5 rounded-full overflow-hidden"><div class="w-2/4 h-full bg-brand rounded-full"></div></div>
+                            </div>
+                        </div>
+
+                        <!-- CH3 -->
+                        <div id="ch3" class="ch-content hidden space-y-5 reading-font text-sm sm:text-base text-slate-300 font-light leading-[1.9]">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-7 h-7 bg-brand/20 rounded-full flex items-center justify-center text-brand font-display font-600 text-xs">III</div>
+                                <div>
+                                    <span class="font-display text-sm font-500 uppercase tracking-tight">Бүлэг</span>
+                                   
+                                </div>
+                            </div>
+                            <p>gghghghghghghghgh</p>
+                            <div class="text-center py-6">
+                                <p class="font-display text-xl sm:text-2xl font-600 text-gradient uppercase tracking-tight">"Төгсөв"</p>
+                            </div>
+                            <div class="pt-4 border-t border-white/5 flex items-center justify-between">
+                                <span class="text-slate-600 text-[10px]">3/4</span>
+                                <div class="w-24 h-1 bg-white/5 rounded-full overflow-hidden"><div class="w-3/4 h-full bg-brand rounded-full"></div></div>
+                            </div>
+                        </div>
+
+                       
+
+                    </div>
+                </div>
+            </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/[0.06] py-8">
+        <div class="max-w-6xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <img src="kk.png"
+                 alt="Logo" class="w-10 h-10 rounded-full transition-transform duration-300 group-hover:scale-100">
+                <span class="font-display text-xs font-500 tracking-tight uppercase text-slate-500">Амжилт кибер 10-3</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Toggle book translation panel
+        let currentOpenBook = null;
+        function toggleBook(id) {
+            const panel = document.getElementById(id);
+            const card = panel.closest('.book-card');
+            const arrow = document.getElementById('arrowIcon-' + id);
+
+            if (currentOpenBook && currentOpenBook !== id) {
+                // Close previous
+                const prevPanel = document.getElementById(currentOpenBook);
+                prevPanel.classList.remove('open');
+                prevPanel.closest('.book-card').classList.remove('active');
+                const prevArrow = document.getElementById('arrowIcon-' + currentOpenBook);
+                if (prevArrow) prevArrow.style.transform = 'rotate(0deg)';
+            }
+
+            if (panel.classList.contains('open')) {
+                panel.classList.remove('open');
+                card.classList.remove('active');
+                arrow.style.transform = 'rotate(0deg)';
+                currentOpenBook = null;
+            } else {
+                panel.classList.add('open');
+                card.classList.add('active');
+                arrow.style.transform = 'rotate(180deg)';
+                currentOpenBook = id;
+                // Scroll into view
+                setTimeout(() => {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }
+        }
+
+        // Chapter switching (stop propagation to not toggle book)
+        function showChapter(id) {
+            document.querySelectorAll('.ch-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(id);
+            target.classList.remove('hidden');
+            target.style.opacity = '0';
+            target.style.transform = 'translateY(10px)';
+            requestAnimationFrame(() => {
+                target.style.transition = 'all 0.4s ease';
+                target.style.opacity = '1';
+                target.style.transform = 'translateY(0)';
+            });
+            document.querySelectorAll('.ch-btn').forEach(btn => {
+                btn.className = 'ch-btn bg-white/5 text-slate-400 text-[10px] font-bold uppercase tracking-wider px-4 py-1.5 rounded-full transition-all duration-200 border border-white/10';
+            });
+            document.getElementById('btn-' + id).className = 'ch-btn bg-brand text-white text-[10px] font-bold uppercase tracking-wider px-4 py-1.5 rounded-full transition-all duration-200';
+        }
+
+        // Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // Navbar scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 30) {
+                nav.style.background = 'rgba(15,23,42,0.95)';
+            } else {
+                nav.style.background = 'rgba(255,255,255,0.05)';
+            }
+        });
+    </script>
+</body>
+</html>
